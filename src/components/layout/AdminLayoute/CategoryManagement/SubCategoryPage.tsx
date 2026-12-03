@@ -20,17 +20,26 @@ export default function SubCategoryPage() {
   const [deleteSubCategory, { isLoading: isDeleting }] = useDeleteSubCategoryMutation();
 
   // ✅ FIXED: Map parent name handling both populated object and raw ID string
-  const getParentName = (categoryId: any) => {
-    // 1. Jodi backend theke populate hoye object ashe (jemon: { _id: '...', name: 'Skin Care' })
-    if (categoryId && typeof categoryId === 'object' && categoryId.name) {
-      return categoryId.name;
-    }
-    
-    // 2. Jodi sudhu string ID ashe
-    const idString = typeof categoryId === 'object' ? categoryId._id : categoryId;
-    const list = Array.isArray(mainCategories) ? mainCategories : [];
-    return list.find((c: any) => c._id === idString)?.name || "Unknown";
-  };
+ // ✅ SAFE: handles null, undefined, string ID, and populated object
+const getParentName = (categoryId: any) => {
+  // 1. Null / undefined guard
+  if (!categoryId) return "No Category";
+
+  // 2. Populated object: { _id, name }
+  if (typeof categoryId === "object" && categoryId.name) {
+    return categoryId.name;
+  }
+
+  // 3. Extract ID string (object may exist but without `name`, or plain string)
+  const idString =
+    typeof categoryId === "object" ? categoryId?._id : categoryId;
+
+  if (!idString) return "No Category";
+
+  // 4. Fallback lookup in mainCategories
+  const list = Array.isArray(mainCategories) ? mainCategories : [];
+  return list.find((c: any) => c._id === idString)?.name || "Unknown";
+};
 
   const filtered = useMemo(() => {
     const list = Array.isArray(subCategories) ? subCategories : [];
