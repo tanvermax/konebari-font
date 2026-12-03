@@ -2,96 +2,112 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { useAllpstockQuery } from "@/redux/features/product/product.api";
+import { useGetCategoriesQuery } from "@/redux/features/category/category.api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IProductCard } from "@/redux/features/product/Product.types";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "../HomeLayout/ProductCard/ProductCard";
 
-export default function HomePage() {
+export default function HomepageCategory() {
   const { data: productsData, isLoading: productsLoading } = useAllpstockQuery({
     limit: 8,
     sort: "-createdAt",
-    // isFeatured: true,  // ❌ Ei filter remove koro (jodi sob product dekhte chan)
     status: "active",
   });
 
-  const products: IProductCard[] = productsData?.data || [];
+  const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
 
-  // ✅ react-snap er jonno render-event dispatch
+  const products: IProductCard[] = productsData?.data || [];
+  const categories = Array.isArray(categoriesData) ? categoriesData : [];
+
   useEffect(() => {
     if (!productsLoading && productsData) {
       window.dispatchEvent(new Event("render-event"));
     }
   }, [productsLoading, productsData]);
 
-  const categories = [
-    {
-      name: "Skincare",
-      count: "120+ Products",
-      href: "/shop?category=skincare",
-      img: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&auto=format&fit=crop",
-    },
-    {
-      name: "Makeup",
-      count: "85+ Products",
-      href: "/shop?category=makeup",
-      img: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&auto=format&fit=crop",
-    },
-    {
-      name: "Hair Care",
-      count: "60+ Products",
-      href: "/shop?category=hair-care",
-      img: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=500&auto=format&fit=crop",
-    },
-    {
-      name: "Fragrance",
-      count: "40+ Products",
-      href: "/shop?category=fragrance",
-      img: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=500&auto=format&fit=crop",
-    },
-  ];
-
   return (
-    <div className="min-h-screen text-foreground">
-      {/* Categories */}
+    <div className="min-h-screen mx-auto max-w-7xl text-foreground">
+      {/* ============ Categories ============ */}
       <section className="py-14 sm:py-20">
         <div className="container mx-auto px-4 md:px-8">
-          <div className="text-center max-w-md mx-auto mb-10 space-y-1">
-            <h2 className="text-2xl sm:text-3xl font-serif tracking-tight">
-              Curated Categories
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground font-light">
-              Find tailored essentials for your daily care
-            </p>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {categories.map((cat, idx) => (
-              <Link
-                key={idx}
-                to={cat.href}
-                className="group block relative overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-900 aspect-[3/4]"
-              >
-                <img
-                  src={cat.img}
-                  alt={cat.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent flex flex-col justify-end p-5 text-white">
-                  <h3 className="font-serif text-lg sm:text-xl font-medium">
-                    {cat.name}
-                  </h3>
-                  <p className="text-xs text-white/80 font-light mt-0.5">
-                    {cat.count}
-                  </p>
-                </div>
+          <div className="flex items-end justify-between mb-8 pb-3 border-b border-border/30">
+            <div>
+              <span className="text-xs font-semibold tracking-widest text-rose-500 uppercase">
+                Shop by Category
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-serif tracking-tight mt-1">
+                Curated Categories
+              </h2>
+            </div>
+            <Button
+              asChild
+              variant="link"
+              className="text-foreground hover:text-rose-600 p-0 h-auto text-xs sm:text-sm font-normal"
+            >
+              <Link to="/categories" className="flex items-center gap-1">
+                View All <ArrowRight size={14} />
               </Link>
-            ))}
+            </Button>
           </div>
+
+          {categoriesLoading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />
+              ))}
+            </div>
+          ) : categories.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground text-sm">
+              No categories yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {categories.slice(0, 4).map((cat) => (
+                <Link
+                  key={cat._id}
+                  to={`/shop?category=${cat.slug}`}
+                  className="group relative overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-900 aspect-[3/4] ring-1 ring-border/40 hover:ring-rose-300 transition-all duration-300"
+                >
+                  {cat.image ? (
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-stone-100 dark:from-stone-800 dark:to-stone-900">
+                      <span className="text-5xl font-serif text-rose-300/50">
+                        {cat.name.charAt(0)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                    <h3 className="font-serif text-lg sm:text-xl font-medium leading-tight">
+                      {cat.name}
+                    </h3>
+                    {typeof cat.count === "number" && (
+                      <p className="text-[11px] text-white/75 font-light mt-1">
+                        {cat.count} + Products
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+                    <ArrowRight size={14} className="text-white" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* New Arrivals */}
+      {/* ============ New Arrivals ============ */}
       <section className="py-12 sm:py-16 bg-white dark:bg-[#0D0D0D] border-t border-border/40">
         <div className="container mx-auto px-4 md:px-8">
           <div className="flex items-end justify-between mb-8 pb-3 border-b border-border/30">
@@ -145,7 +161,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Newsletter */}
+      {/* ============ Newsletter ============ */}
       <section className="py-16 sm:py-20">
         <div className="container mx-auto px-4 md:px-8">
           <div className="bg-[#192646] text-stone-100 rounded-2xl p-8 sm:p-14 text-center max-w-4xl mx-auto space-y-4">

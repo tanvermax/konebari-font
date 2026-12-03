@@ -72,7 +72,7 @@ export default function SkinGoals() {
   const currentGoal = skinGoals.find((goal) => goal.id === activeTab) || skinGoals[0];
 
   return (
-    <section className="py-16 rounded-3xl sm:py-24 bg-background relative overflow-hidden border-t border-border/40">
+    <section className="py-16 max-w-7xl mx-auto rounded-3xl sm:py-24 bg-background relative overflow-hidden border-t border-border/40">
       
       {/* Background Subtle Gradient Glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(244,63,94,0.06),rgba(255,255,255,0))]" />

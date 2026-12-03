@@ -1,11 +1,10 @@
 // components/layout/Brands/BrandsPage.tsx
 "use client";
 import { useState, useMemo } from "react";
-import { Search, Sparkles, Store, RefreshCw } from "lucide-react";
+import { Search,  Store, RefreshCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { useGetActiveBrandsQuery } from "@/redux/features/brand/brand.api";
 import BrandCard from "./BrandCard";
 
@@ -13,36 +12,27 @@ export default function BrandsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"name" | "count">("count");
 
-  // ✅ Notun Dynamic Brand API
   const { data: brandsData, isLoading, isError, refetch } = useGetActiveBrandsQuery({ limit: 100 });
 
-  // ✅ Normalize brands
   const brands = useMemo(() => {
     const list = Array.isArray(brandsData) ? brandsData : [];
     return list.filter((b: any) => b && b.name);
   }, [brandsData]);
 
-  // ✅ Filter + Sort
   const filteredBrands = useMemo(() => {
     let result = [...brands];
 
-    // Search
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
-      result = result.filter((b: any) => {
-        const name = (b.name || "").toLowerCase();
-        return name.includes(q);
-      });
+      result = result.filter((b: any) => (b.name || "").toLowerCase().includes(q));
     }
 
-    // Sort
     result.sort((a: any, b: any) => {
       const aName = a.name || "";
       const bName = b.name || "";
 
       if (sortBy === "name") return aName.localeCompare(bName);
       
-      // Default sort by displayOrder (jodi thake) othoba name
       const aOrder = a.displayOrder ?? 999;
       const bOrder = b.displayOrder ?? 999;
       if (aOrder !== bOrder) return aOrder - bOrder;
@@ -56,12 +46,14 @@ export default function BrandsPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-7xl space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-12 w-full max-w-md" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className="container mx-auto px-4 py-16 max-w-7xl space-y-8">
+        <div className="text-center space-y-4">
+          <Skeleton className="h-10 w-64 mx-auto" />
+          <Skeleton className="h-12 w-full max-w-md mx-auto" />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
           {Array.from({ length: 10 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 rounded-2xl" />
+            <Skeleton key={i} className="h-56 rounded-2xl" />
           ))}
         </div>
       </div>
@@ -70,17 +62,17 @@ export default function BrandsPage() {
 
   if (isError) {
     return (
-      <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
-        <div className="w-20 h-20 mx-auto rounded-full bg-red-100 flex items-center justify-center mb-4">
-          <Store className="w-10 h-10 text-red-500" />
+      <div className="container mx-auto px-4 py-24 max-w-lg text-center">
+        <div className="w-20 h-20 mx-auto rounded-full bg-stone-100 flex items-center justify-center mb-6">
+          <Store className="w-10 h-10 text-[#D986A6]" />
         </div>
-        <h2 className="text-xl font-bold mb-2">Failed to Load Brands</h2>
-        <p className="text-sm text-muted-foreground mb-6">
-          Something went wrong. Please try again.
+        <h2 className="text-xl font-serif font-bold text-[#1A2238] mb-2">Failed to Load Brands</h2>
+        <p className="text-sm text-stone-500 mb-8">
+          We couldn't fetch the brands at this moment. Please try again.
         </p>
         <Button
           onClick={() => refetch()}
-          className="bg-gradient-to-r from-rose-500 to-pink-500 text-white"
+          className="bg-[#1A2238] hover:bg-[#2A3654] text-white rounded-full px-8"
         >
           <RefreshCw className="w-4 h-4 mr-2" />
           Retry
@@ -88,139 +80,101 @@ export default function BrandsPage() {
       </div>
     );
   }
-// console.log(filteredBrands);
+
   return (
-    <div className="container mx-auto px-4 py-6 md:py-10 max-w-7xl">
-      {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-rose-500/10 to-pink-500/10">
-            <Store className="w-6 h-6 text-rose-500" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-rose-600 to-purple-600 bg-clip-text text-transparent">
-              Our Brands
-            </h1>
-            <p className="text-xs md:text-sm text-muted-foreground">
-              {totalBrands > 0
-                ? `Discover ${totalBrands}+ trusted brands`
-                : "Browse all brands"}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="relative min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] pb-20">
+      
+      {/* 1. HERO HEADER (Matches CategoriesPage) */}
+      <div className="bg-[#1A2238] text-white pt-6 pb-20 px-4 relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-60 h-60 bg-[#D986A6]/20 rounded-full blur-2xl pointer-events-none" />
 
-      {/* Search + Sort */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder="Search brands..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-11 border-pink-200/50"
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Button
-            variant={sortBy === "count" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSortBy("count")}
-            className={`h-11 rounded-xl px-4 text-xs ${
-              sortBy === "count"
-                ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0"
-                : ""
-            }`}
-          >
-            Popular
-          </Button>
-          <Button
-            variant={sortBy === "name" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSortBy("name")}
-            className={`h-11 rounded-xl px-4 text-xs ${
-              sortBy === "name"
-                ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white border-0"
-                : ""
-            }`}
-          >
-            A-Z
-          </Button>
-        </div>
-      </div>
-
-      {/* Active filter */}
-      {searchTerm && (
-        <div className="flex items-center gap-2 mb-4">
-          <span className="text-xs text-muted-foreground">Search:</span>
-          <Badge variant="secondary" className="text-xs">
-            "{searchTerm}"
-          </Badge>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSearchTerm("")}
-            className="h-6 text-xs text-rose-500 hover:text-rose-600 gap-1 px-2"
-          >
-            Clear
-          </Button>
-        </div>
-      )}
-
-      {/* Result count */}
-      {filteredBrands.length > 0 && (
-        <p className="text-xs text-muted-foreground mb-4">
-          Showing{" "}
-          <span className="font-semibold text-foreground">
-            {filteredBrands.length}
-          </span>{" "}
-          of{" "}
-          <span className="font-semibold text-foreground">{totalBrands}</span>{" "}
-          brands
-        </p>
-      )}
-
-      {/* Brand Grid */}
-      {filteredBrands.length === 0 ? (
-        <div className="py-20 text-center">
-          <div className="w-24 h-24 mx-auto rounded-full bg-rose-100 dark:bg-rose-950/30 flex items-center justify-center mb-5">
-            <Store className="w-12 h-12 text-rose-500" />
-          </div>
-          <h2 className="text-lg font-bold mb-2">No Brands Found</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            {searchTerm
-              ? `No brands matched "${searchTerm}".`
-              : "No brands available yet."}
+        <div className="relative max-w-4xl mx-auto text-center space-y-4">
+          {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium tracking-wide">
+            <Sparkles className="w-3.5 h-3.5 text-[#D986A6]" />
+            Trusted Partners
+          </div> */}
+          <h1 className="text-3xl md:text-5xl font-serif font-medium tracking-tight">
+            Our <span className="text-[#D986A6]">Brands</span>
+          </h1>
+          <p className="text-sm md:text-base text-stone-300 max-w-lg mx-auto font-light">
+            Discover {totalBrands}+ carefully selected brands known for their quality and elegance.
           </p>
-          {searchTerm && (
-            <Button
-              onClick={() => setSearchTerm("")}
-              variant="outline"
-              className="rounded-xl border-rose-200 hover:bg-rose-50"
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Clear Search
-            </Button>
-          )}
         </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-          {filteredBrands.map((brand: any) => (
-            <BrandCard key={brand._id} brand={brand} />
-          ))}
-        </div>
-      )}
+      </div>
 
-      {/* Info banner */}
-      {filteredBrands.length > 0 && (
-        <div className="mt-10 flex items-center justify-center gap-2 text-xs text-muted-foreground bg-rose-50/50 dark:bg-rose-950/20 border border-rose-100/60 dark:border-rose-900/30 rounded-xl px-4 py-3 max-w-xl mx-auto">
-          <Sparkles className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
-          <span>
-            Click on any brand to explore their full product collection.
-          </span>
+      {/* 2. MAIN CONTENT */}
+      <div className="relative -mt-8 max-w-7xl mx-auto px-4 md:px-8">
+        
+        {/* Toolbar (Search & Filter) */}
+        <div className="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-100 dark:border-stone-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+            <Input
+              placeholder="Search by brand name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-11 h-12 bg-[#FAFAFA] dark:bg-stone-950 border-transparent focus-visible:ring-[#D986A6] rounded-xl text-sm"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSortBy("count")}
+              className={`h-11 rounded-xl px-5 text-xs font-medium border-stone-200 ${
+                sortBy === "count"
+                  ? "bg-[#1A2238] text-white hover:bg-[#2A3654] border-0"
+                  : "text-stone-600 bg-transparent hover:bg-stone-50"
+              }`}
+            >
+              Popular
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSortBy("name")}
+              className={`h-11 rounded-xl px-5 text-xs font-medium border-stone-200 ${
+                sortBy === "name"
+                  ? "bg-[#1A2238] text-white hover:bg-[#2A3654] border-0"
+                  : "text-stone-600 bg-transparent hover:bg-stone-50"
+              }`}
+            >
+              A-Z
+            </Button>
+          </div>
         </div>
-      )}
+
+        {/* Brand Grid */}
+        {filteredBrands.length === 0 ? (
+          <div className="bg-white dark:bg-stone-900 rounded-3xl p-16 text-center border border-stone-100 dark:border-stone-800">
+            <div className="w-20 h-20 mx-auto rounded-full bg-stone-50 dark:bg-stone-800 flex items-center justify-center mb-4">
+              <Store className="w-10 h-10 text-stone-300" />
+            </div>
+            <h2 className="text-lg font-serif font-bold mb-2">No Brands Found</h2>
+            <p className="text-sm text-stone-500 mb-6">
+              {searchTerm ? `No results for "${searchTerm}".` : "No brands available yet."}
+            </p>
+            {searchTerm && (
+              <Button
+                onClick={() => setSearchTerm("")}
+                variant="outline"
+                className="rounded-full border-stone-200 text-stone-700 hover:text-[#D986A6] hover:border-[#D986A6]/30"
+              >
+                Clear Search
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            {filteredBrands.map((brand: any) => (
+              <BrandCard key={brand._id} brand={brand} />
+            ))}
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }

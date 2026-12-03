@@ -6,6 +6,8 @@ export interface ICategory {
   name: string;
   slug: string;
   icon?: string;
+  order?: number;
+count?: number; // Optional count of products in the category
   image?: string;
   description?: string;
   isActive?: boolean;
@@ -23,6 +25,14 @@ export const categoryApi = baseApi.injectEndpoints({
       }),
       transformResponse: (res: any) => res?.data || res || [],
       providesTags: ["CATEGORY"],
+    }),
+    reorderCategories: builder.mutation<void, { orderedIds: string[] }>({
+      query: (formData) => ({
+        url: "/categories/reorder",
+        method: "PATCH",
+        data: formData,
+      }),
+      invalidatesTags: ["CATEGORY"],
     }),
 
     // ✅ Admin — create with image
@@ -43,9 +53,11 @@ export const categoryApi = baseApi.injectEndpoints({
       providesTags: ["SUBCATEGORY"],
     }),
 
-
     // ✅ Admin — update with optional image
-    updateCategory: builder.mutation<ICategory, { id: string; formData: FormData }>({
+    updateCategory: builder.mutation<
+      ICategory,
+      { id: string; formData: FormData }
+    >({
       query: ({ id, formData }) => ({
         url: `/categories/${id}`,
         method: "PATCH",
@@ -67,8 +79,8 @@ export const categoryApi = baseApi.injectEndpoints({
 
 export const {
   useGetCategoriesQuery,
-    useGetSubCategoriesByCategoryQuery, // 👈 Export koro
-
+  useGetSubCategoriesByCategoryQuery, // 👈 Export koro
+  useReorderCategoriesMutation,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,

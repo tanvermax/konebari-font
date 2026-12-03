@@ -1,233 +1,214 @@
-// components/layout/HomeLayout/CategoriesPage/CategoriesPage.tsx
-import { useMemo } from "react";
+// components/layout/home/HomePage.tsx
+import { useEffect } from "react";
 import { Link } from "react-router";
-import { motion } from "framer-motion";
-import {
-  Layers,
-  PackageX,
-  Sparkles,
-  RefreshCw,
-  Grid3X3,
-} from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-
-// ✅ IMPORT DUITAI KORTE HOBE
+import { useAllpstockQuery } from "@/redux/features/product/product.api";
 import { useGetCategoriesQuery } from "@/redux/features/category/category.api";
-import { useGetSubCategoriesQuery } from "@/redux/features/subcategory/subcategory.api";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { IProductCard } from "@/redux/features/product/Product.types";
+import { ArrowRight, Sparkles } from "lucide-react";
+import ProductCard from "../ProductCard/ProductCard";
 
-const DEFAULT_ICON = "🛍️";
+export default function HomepageCategory() {
+  const { data: productsData, isLoading: productsLoading } = useAllpstockQuery({
+    limit: 8,
+    sort: "-createdAt",
+    status: "active",
+  });
 
-const GRADIENTS = [
-  "from-rose-400 via-pink-400 to-fuchsia-300",
-  "from-orange-400 via-rose-400 to-pink-200",
-//   "from-violet-500 via-purple-500 to-fuchsia-500",
-//   "from-pink-400 via-rose-400 to-red-400",
-//   "from-amber-400 via-orange-400 to-rose-400",
-//   "from-teal-400 via-emerald-400 to-green-500",
-//   "from-sky-400 via-blue-400 to-indigo-500",
-//   "from-fuchsia-400 via-pink-400 to-rose-400",
-];
+  const { data: categoriesData, isLoading: categoriesLoading } = useGetCategoriesQuery();
 
-const CategorySkeleton = () => (
-  <div className="space-y-4 mb-10">
-    <Skeleton className="h-32 w-full rounded-3xl" />
-    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Skeleton key={i} className="aspect-square rounded-2xl" />
-      ))}
-    </div>
-  </div>
-);
+  const products: IProductCard[] = productsData?.data || [];
+  const categories = Array.isArray(categoriesData) ? categoriesData : [];
 
-export default function CategoriesPage() {
-  // ✅ 1. Main Categories Fetch
-  const { data: categoriesData, isLoading: isCatLoading, isError: isCatError, refetch: refetchCat } = useGetCategoriesQuery();
-  
-  // ✅ 2. Sub Categories Fetch
-  const { data: subCategoriesData, isLoading: isSubLoading, isError: isSubError, refetch: refetchSub } = useGetSubCategoriesQuery();
-
-  const isLoading = isCatLoading || isSubLoading;
-  const isError = isCatError || isSubError;
-
-  // ✅ Grouping Logic (Thik moto string compare kora hoyeche)
-  const categories = useMemo(() => {
-    const list = Array.isArray(categoriesData) ? categoriesData : [];
-    const subList = Array.isArray(subCategoriesData) ? subCategoriesData : [];
-
-    // Main Category gulo filter koro
-    const mainCategories = list.filter((c: any) => c && c._id && c.name);
-
-    return mainCategories.map((main: any) => {
-      // Oi main category er under er sub-categories khujo
-      const matchedSubs = subList.filter((sub: any) => {
-        // Backend theke categoryId object ba string hote pare
-        const subParentId = sub.categoryId?._id || sub.categoryId;
-        return subParentId?.toString() === main._id.toString();
-      });
-
-      return {
-        ...main,
-        subCategories: matchedSubs,
-      };
-    });
-  }, [categoriesData, subCategoriesData]);
-
-  const totalProducts = categories.reduce((s: number, c: any) => s + (c.count || 0), 0);
-
-  const handleRefetch = () => {
-    refetchCat();
-    refetchSub();
-  };
+  useEffect(() => {
+    if (!productsLoading && productsData) {
+      window.dispatchEvent(new Event("render-event"));
+    }
+  }, [productsLoading, productsData]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-background via-rose-50/20 to-background dark:from-background dark:via-rose-950/5 dark:to-background">
-      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 bg-rose-300/20 dark:bg-rose-500/10 rounded-full blur-3xl" />
-      <div className="pointer-events-none absolute top-1/2 -right-32 w-96 h-96 bg-pink-300/20 dark:bg-pink-500/10 rounded-full blur-3xl" />
-
-      <div className="relative container mx-auto px-3 md:px-4 py-6 md:py-10 max-w-7xl">
-        {/* HERO BANNER */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative mb-8 md:mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-500 p-6 md:p-10 text-white shadow-xl shadow-rose-500/20"
-        >
-          <div className="absolute top-0 right-0 w-40 h-40 md:w-64 md:h-64 bg-white/10 rounded-full -translate-y-1/3 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 md:w-48 md:h-48 bg-white/10 rounded-full translate-y-1/3 -translate-x-1/3" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div className="min-h-screen container bg-[#FAFAFA] dark:bg-[#0A0A0A] text-foreground">
+      
+      {/* ============ Categories Section ============ */}
+      <section className="py-16 sm:py-24">
+        <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 border-b border-stone-200 dark:border-stone-800 pb-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] font-semibold mb-3">
-                <Sparkles className="w-3 h-3" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-[#D986A6] uppercase mb-2">
+                <Sparkles className="w-3.5 h-3.5" />
                 Shop by Category
               </div>
-              <h1 className="text-2xl md:text-4xl font-black mb-2 leading-tight">
-                Explore All <span className="text-yellow-200">Categories</span>
-              </h1>
-              <p className="text-sm md:text-base text-white/90 max-w-md">
-                Browse our curated collection of {categories.length} categories — find exactly what you need.
-              </p>
+              <h2 className="text-2xl sm:text-4xl font-serif tracking-tight text-[#1A2238] dark:text-stone-100">
+                Curated Categories
+              </h2>
             </div>
+            <Button
+              asChild
+              variant="link"
+              className="text-[#1A2238] dark:text-stone-300 hover:text-[#D986A6] dark:hover:text-[#D986A6] p-0 h-auto text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 group"
+            >
+              <Link to="/categories">
+                View All Categories 
+                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
+          </div>
 
-            <div className="flex items-center gap-4 md:gap-6">
-              <div className="text-center">
-                <p className="text-2xl md:text-3xl font-black">{categories.length}</p>
-                <p className="text-[10px] md:text-xs uppercase tracking-wider text-white/80 font-semibold">Categories</p>
-              </div>
-              <div className="w-px h-10 bg-white/30" />
-              <div className="text-center">
-                <p className="text-2xl md:text-3xl font-black">{totalProducts}+</p>
-                <p className="text-[10px] md:text-xs uppercase tracking-wider text-white/80 font-semibold">Products</p>
-              </div>
+          {/* Categories Grid */}
+          {categoriesLoading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="aspect-[3/4] rounded-3xl" />
+              ))}
             </div>
-          </div>
-        </motion.div>
-
-        {/* LOADING / ERROR / EMPTY */}
-        {isLoading ? (
-           <div className="space-y-8">
-             <CategorySkeleton />
-             <CategorySkeleton />
-           </div>
-        ) : isError ? (
-          <div className="py-20 text-center">
-            <PackageX className="w-16 h-16 mx-auto text-red-500 mb-4" />
-            <h2 className="text-lg font-bold mb-2">Failed to Load Data</h2>
-            <Button onClick={handleRefetch} className="bg-rose-500 text-white"><RefreshCw className="w-4 h-4 mr-2" /> Retry</Button>
-          </div>
-        ) : categories.length === 0 ? (
-          <div className="py-20 text-center">
-            <PackageX className="w-16 h-16 mx-auto text-rose-500 mb-4" />
-            <h2 className="text-lg font-bold mb-2">No Categories Found</h2>
-          </div>
-        ) : (
-          /* MAIN CATEGORIES & SUB-CATEGORIES */
-          <div className="space-y-10 md:space-y-14">
-            {categories.map((mainCat: any, mainIdx: number) => {
-              const gradient = GRADIENTS[mainIdx % GRADIENTS.length];
-              
-              return (
-                <motion.div
-                  key={mainCat._id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-card rounded-3xl border border-border/50 shadow-sm overflow-hidden"
+          ) : categories.length === 0 ? (
+            <div className="text-center py-16 text-stone-400 text-sm border border-dashed rounded-3xl">
+              No categories available yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {categories.slice(0, 4).map((cat) => (
+                <Link
+                  key={cat._id}
+                  to={`/shop?category=${cat.slug}`}
+                  className="group relative overflow-hidden rounded-[2rem] bg-stone-100 dark:bg-stone-900 aspect-[3/4] shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
                 >
-                  {/* 1. MAIN CATEGORY BANNER */}
-                  <div className={`relative flex items-center h-22 md:h-48 overflow-hidden bg-gradient-to-r ${gradient}`}>
-                    {mainCat.image && (
-                      <img
-                        src={mainCat.image}
-                        alt={mainCat.name}
-                        className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black/30" />
-                    
-                    <div className="relative z-10 px-6 md:px-10 flex flex-col justify-center h-full text-white w-full">
-                      <h2 className="text-xl md:text-5xl font-black mb-2 flex items-center gap-3 drop-shadow-lg">
-                         <span className="text-4xl md:text-5xl">{DEFAULT_ICON}</span>
-                         {mainCat.name}
-                      </h2>
-                      <p className="text-[11px] md:text-base text-white/90 max-w-lg drop-shadow-md line-clamp-2">
-                        {mainCat.description || `Explore our wide range of ${mainCat.name} products`}
+                  {cat.image ? (
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 dark:from-stone-800 dark:to-stone-900">
+                      <span className="text-5xl font-serif text-stone-300 dark:text-stone-700">
+                        {cat.name.charAt(0)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Overlay Gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A2238]/90 via-[#1A2238]/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
+
+                  {/* Content */}
+                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 text-white translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                    <h3 className="font-serif text-xl sm:text-2xl font-medium leading-tight mb-1">
+                      {cat.name}
+                    </h3>
+                    {typeof cat.count === "number" && (
+                      <p className="text-[11px] sm:text-xs text-stone-300 font-medium tracking-wide uppercase">
+                        {cat.count} Products
                       </p>
-                    </div>
+                    )}
                   </div>
 
-                  {/* 2. SUB-CATEGORIES GRID */}
-                  <div className="p-4 md:p-6 bg-card">
-                    <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-                      
-                      {/* View All Box */}
-                      <Link
-                        to={`/shop?category=${encodeURIComponent(mainCat.name)}`}
-                        className={`group flex flex-col items-center justify-center aspect-square rounded-2xl bg-gradient-to-br ${gradient} text-white shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}
-                      >
-                        <Grid3X3 className="w-8 h-8 md:w-10 md:h-10 mb-2 opacity-90 group-hover:scale-110 transition-transform" />
-                        <span className="text-[10px] md:text-sm font-bold tracking-wide">View All</span>
-                      </Link>
-
-                      {/* Sub-Category Boxes */}
-                      {mainCat.subCategories && mainCat.subCategories.length > 0 ? (
-                        mainCat.subCategories.map((sub: any) => (
-                          <Link
-                            key={sub._id}
-                            to={`/shop?subcategory=${encodeURIComponent(sub.name)}`}
-                            className="group flex flex-col items-center justify-center rounded-xl aspect-square  hover:bg-muted/60  hover:border-rose-300 transition-all duration-300 hover:-translate-y-1 p-2 shadow-sm"
-                          >
-                            {/* Image or Fallback Icon */}
-                            <div className="w-full h-full overflow-hidden flex items-center justify-center bg-background  group-hover:scale-105 transition-transform  ">
-                              {sub.image ? (
-                                <img src={sub.image} alt={sub.name} className="w-full h-full rounded-xl object-cover" />
-                              ) : (
-                                <span className="text-2xl">🛍️</span>
-                              )}
-                            </div>
-                            {/* Title */}
-                            <span className="text-[10px] pt-2 md:text-xs font-semibold text-foreground text-center line-clamp-2 px-1 group-hover:text-rose-600 transition-colors">
-                              {sub.name}
-                            </span>
-                          </Link>
-                        ))
-                      ) : (
-                        <div className="col-span-full py-8 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-2xl border border-dashed border-border/60">
-                          <Layers className="w-8 h-8 mb-2 opacity-20" />
-                          <span className="text-xs">No sub-categories added yet.</span>
-                        </div>
-                      )}
-
-                    </div>
+                  {/* Hover Arrow Icon */}
+                  <div className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 border border-white/20">
+                    <ArrowRight size={16} className="text-white" />
                   </div>
-                </motion.div>
-              );
-            })}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ============ New Arrivals Section ============ */}
+      <section className="py-16 sm:py-24 bg-white dark:bg-[#0D0D0D] border-y border-stone-200 dark:border-stone-800">
+        <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 border-b border-stone-200 dark:border-stone-800 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-[#D986A6] uppercase mb-2">
+                <Sparkles className="w-3.5 h-3.5" />
+                Selected Collection
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-serif tracking-tight text-[#1A2238] dark:text-stone-100">
+                New Arrivals
+              </h2>
+            </div>
+            <Button
+              asChild
+              variant="link"
+              className="text-[#1A2238] dark:text-stone-300 hover:text-[#D986A6] dark:hover:text-[#D986A6] p-0 h-auto text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 group"
+            >
+              <Link to="/shop">
+                View All Products
+                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
           </div>
-        )}
-      </div>
+
+          {/* Products Grid */}
+          {productsLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-72 sm:h-96 rounded-2xl" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {products.slice(0, 4).map((product: IProductCard) => (
+                <ProductCard
+                  allowCashOnDelivery={product.allowCashOnDelivery}
+                  allowOnlinePayment={product.allowOnlinePayment}
+                  key={product._id}
+                  id={product._id}
+                  name={product.name}
+                  price={product.minPrice ?? 0}
+                  specialPrice={product.specialPrice}
+                  hasDiscount={product.hasDiscount}
+                  inStock={product.inStock}
+                  image={
+                    product.mainImage ||
+                    "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&auto=format&fit=crop"
+                  }
+                  slug={product.slug}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ============ Newsletter Section ============ */}
+      <section className="py-20 sm:py-28">
+        <div className="container mx-auto px-4 md:px-8">
+          <div className="bg-[#1A2238] text-stone-100 rounded-[2.5rem] p-8 sm:p-16 text-center max-w-5xl mx-auto space-y-6 relative overflow-hidden shadow-2xl shadow-[#1A2238]/20">
+            
+            {/* Decorative Background Elements */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 bg-white/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 bg-[#D986A6]/20 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[10px] font-bold tracking-widest uppercase mb-2">
+                <Sparkles className="w-3.5 h-3.5 text-[#D986A6]" />
+                Join the club
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-tight">
+                Experience Authentic <span className="text-[#D986A6]">Skin Luxury</span>
+              </h2>
+              <p className="text-stone-400 text-sm sm:text-base max-w-xl mx-auto font-light leading-relaxed">
+                Join our beauty newsletter to receive exclusive offers, skincare recommendations, and original product updates directly.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row justify-center items-center gap-3 max-w-md mx-auto pt-6">
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  className="w-full sm:w-auto flex-1 px-5 py-3.5 rounded-full bg-white/5 text-white placeholder:text-stone-400 border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-[#D986A6]/50 transition-all"
+                />
+                <Button className="w-full sm:w-auto rounded-full bg-[#D986A6] hover:bg-[#c97391] text-white text-sm px-8 h-12 font-semibold shadow-lg shadow-[#D986A6]/20 transition-all">
+                  Subscribe
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }

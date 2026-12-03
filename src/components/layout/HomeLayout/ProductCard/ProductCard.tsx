@@ -81,119 +81,122 @@ export default function ProductCard({
   };
 
   return (
-    <Card className="group relative overflow-hidden rounded-2xl border border-border/40 bg-card transition-all duration-300 hover:shadow-lg hover:border-rose-200/60 dark:hover:border-rose-900/40 flex flex-col">
-      {/* Image */}
-      <Link to={`/alldata/${id || slug}`} className="block relative">
-        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-stone-50 to-stone-100 dark:from-stone-900 dark:to-stone-950">
+    <Card className="group relative overflow-hidden rounded-2xl border border-stone-100 dark:border-stone-800 bg-white dark:bg-stone-950 transition-all duration-300 hover:shadow-xl hover:shadow-stone-200/50 dark:hover:shadow-none hover:border-stone-200 dark:hover:border-stone-700 flex flex-col">
+      
+      {/* --- Image Section --- */}
+      <Link to={`/alldata/${id || slug}`} className="block relative overflow-hidden bg-[#FAFAFA] dark:bg-stone-900">
+        <div className="relative aspect-[4/5] sm:aspect-square overflow-hidden">
           <img
             src={image}
             alt={name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
           />
 
-          {/* Discount Badge */}
-          {hasValidDiscount && discountPercent > 0 && (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-2.5 py-1 text-[10px] font-semibold text-white shadow-md">
-              -{discountPercent}%
-            </span>
-          )}
-
-          {/* Advance Payment */}
-          {allowCashOnDelivery === false && (
-            <div className="absolute bottom-1.5 left-8/11 -translate-x-1/2 z-10">
-              <Badge className="bg-amber-500/95 backdrop-blur-sm text-white border-0 text-[9px] px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 whitespace-nowrap">
-                <ShieldCheck className="w-3 h-3" />
-                Advance Payment
-              </Badge>
-            </div>
-          )}
-
-          {!inStock && (
-            <div className="absolute inset-0 bg-background/55 backdrop-blur-[2px] flex items-center justify-center">
-              <Badge
-                variant="outline"
-                className="bg-background/95 text-[10px] font-medium px-3 py-1 rounded-full"
-              >
+          {/* Top-Left Badges */}
+          <div className="absolute left-2.5 top-2.5 flex flex-col gap-1.5 z-10">
+            {hasValidDiscount && discountPercent > 0 && (
+              <span className="rounded-full bg-[#1A2238] px-2.5 py-1 text-[10px] font-bold text-white shadow-sm">
+                -{discountPercent}%
+              </span>
+            )}
+            {!inStock && (
+              <span className="rounded-full bg-stone-800/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
                 Sold Out
+              </span>
+            )}
+          </div>
+
+          {/* Advance Payment Badge */}
+          {allowCashOnDelivery === false && (
+            <div className="absolute bottom-2.5 left-2.5 z-10">
+              <Badge className="bg-[#D986A6] hover:bg-[#D986A6] text-white border-0 text-[9px] px-2 py-0.5 rounded-md shadow-sm flex items-center gap-1 whitespace-nowrap">
+                <ShieldCheck className="w-3 h-3" />
+                Advance
               </Badge>
             </div>
           )}
         </div>
       </Link>
 
-      {/* ✅ Favorite Button — SHUDHU ei button */}
-      <button
-        type="button"
-        aria-label={favActive ? "Remove from favorites" : "Add to favorites"}
-        onClick={handleToggleFavorite}
-        disabled={toggling}
-        className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 dark:bg-black/50 backdrop-blur-md shadow-sm transition-all hover:scale-110 active:scale-95 disabled:opacity-70 z-10"
-      >
-        {toggling ? (
-          <Loader2 size={14} className="animate-spin text-rose-500" />
-        ) : (
-          <Heart
-            size={14}
-            strokeWidth={2}
-            className={`transition-all duration-300 ${
-              favActive
-                ? "fill-rose-500 text-rose-500 scale-110"
-                : "text-stone-600 dark:text-stone-300"
-            }`}
-          />
-        )}
-      </button>
+      {/* --- Action Buttons (Top Right) --- */}
+      <div className="absolute top-2.5 right-2.5 flex flex-col gap-2 z-20">
+        <button
+          type="button"
+          aria-label={favActive ? "Remove from favorites" : "Add to favorites"}
+          onClick={handleToggleFavorite}
+          disabled={toggling}
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md shadow-sm border border-stone-100 dark:border-stone-800 transition-all hover:scale-110 active:scale-95 disabled:opacity-70"
+        >
+          {toggling ? (
+            <Loader2 size={14} className="animate-spin text-[#D986A6]" />
+          ) : (
+            <Heart
+              size={14}
+              strokeWidth={2}
+              className={`transition-all duration-300 ${
+                favActive
+                  ? "fill-[#D986A6] text-[#D986A6] scale-110"
+                  : "text-stone-600 dark:text-stone-300"
+              }`}
+            />
+          )}
+        </button>
 
-      {/* ✅ Share Button — Favorite button er NICHE, alada */}
-      <ShareButton
-        url={`/alldata/${id || slug}`}
-        title={name}
-        image={image}
-        variant="icon"
-        className="absolute top-12 right-2.5 z-10"
-      />
+        <ShareButton
+          url={`/alldata/${id || slug}`}
+          title={name}
+          image={image}
+          variant="icon"
+          className="w-8 h-8 !p-0 flex items-center justify-center rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md shadow-sm border border-stone-100 dark:border-stone-800 hover:scale-110 transition-all"
+        />
+      </div>
 
-      {/* Info */}
-      <div className="p-3 sm:p-3.5 space-y-2 flex-1 flex flex-col">
+      {/* --- Info Section --- */}
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2">
+        
+        {/* Title */}
         <Link to={`/alldata/${id || slug}`} className="block">
-          <h3 className="line-clamp-2 text-[12px] sm:text-[13px] font-medium text-foreground/90 transition-colors group-hover:text-rose-600 min-h-[36px] leading-snug">
+          <h3 className="line-clamp-2 text-[13px] sm:text-sm font-medium text-[#1A2238] dark:text-stone-100 transition-colors group-hover:text-[#D986A6] min-h-[36px] leading-snug">
             {name}
           </h3>
         </Link>
 
-        <div className="flex items-baseline justify-between pt-0.5 flex-wrap gap-1">
+        {/* Price & Stock */}
+        <div className="flex items-center justify-between mt-auto">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-sm sm:text-[15px] font-semibold text-rose-600">
+            <span className="text-[15px] sm:text-base font-bold text-[#1A2238] dark:text-white">
               ৳{displayPrice.toLocaleString()}
-            </span>
+            </span> 
             {hasValidDiscount && (
-              <span className="text-[11px] text-muted-foreground line-through font-light">
+              <span className="text-[11px] text-stone-400 line-through font-light">
                 ৳{regularPrice.toLocaleString()}
               </span>
             )}
           </div>
+          
           {inStock && (
-            <span className="text-[9px] font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full border border-emerald-200/50 dark:border-emerald-900/30">
+            <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900/50">
               In Stock
             </span>
           )}
         </div>
 
+        {/* Add to Cart Button */}
         <Button
           type="button"
           onClick={handleAddToCart}
           disabled={!inStock || adding}
-          className="w-full h-9 mt-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs font-medium rounded-xl shadow-sm"
+          className="w-full h-10 mt-1 bg-[#1A2238] hover:bg-[#2A3654] text-white text-[12px] font-semibold rounded-xl shadow-sm transition-all duration-300"
         >
           {adding ? (
             <>
-              <Loader2 size={14} className="mr-1.5 animate-spin" />
+              <Loader2 size={15} className="mr-1.5 animate-spin" />
               Adding...
             </>
           ) : (
             <>
-              <ShoppingBag size={14} className="mr-1.5" />
+              <ShoppingBag size={15} className="mr-1.5" />
               {inStock ? "Add to Cart" : "Out of Stock"}
             </>
           )}

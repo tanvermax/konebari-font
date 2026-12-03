@@ -57,7 +57,7 @@ export default function LookbookReviews() {
   }
 
   return (
-    <section className="py-16 rounded-2xl sm:py-24 bg-stone-50/60 dark:bg-stone-900/30 overflow-hidden border-t border-border/40">
+    <section className="py-16 max-w-7xl mx-auto rounded-2xl sm:py-24 bg-stone-50/60 dark:bg-stone-900/30 overflow-hidden border-t border-border/40">
       <div className="container mx-auto px-4 md:px-8">
         {/* HEADER */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">

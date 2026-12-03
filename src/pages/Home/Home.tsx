@@ -1,4 +1,4 @@
-import HomePage from "@/components/layout/home/HomePage";
+import HomepageCategory from "@/components/layout/home/HomepageCategory";
 import HeroBanner from "@/components/layout/HomeLayout/Banners";
 import BrandSlider from "@/components/layout/HomeLayout/BrandSlider";
 import LookbookReviews from "@/components/layout/HomeLayout/LookbookReviews/LookbookReviews";
@@ -32,7 +32,7 @@ export default function Home() {
       {/* ===== FEATURES ===== */}
       <Suspense fallback={<HomeSkeleton />}>
         <BrandSlider />
-        <HomePage />
+        <HomepageCategory />
       </Suspense>
       {/* <TrendingOffers /> */}
       <SkinPhilosophy />
