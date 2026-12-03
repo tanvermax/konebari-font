@@ -145,15 +145,20 @@ export default function CategoryManagementPage() {
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const { data: categories = [], isLoading, refetch } = useGetCategoriesQuery();
+  const { data: categoriesData = [], isLoading, refetch } = useGetCategoriesQuery();
   const [deleteCategory, { isLoading: isDeleting }] = useDeleteCategoryMutation();
   const [reorderCategories, { isLoading: isReordering }] = useReorderCategoriesMutation();
 
   /* Local ordered copy — instant UI feedback */
   const [items, setItems] = useState<any[]>([]);
-  useEffect(() => {
-    if (Array.isArray(categories)) setItems(categories);
-  }, [categories]);
+
+
+
+ useEffect(() => {
+  if (Array.isArray(categoriesData)) {
+    setItems(categoriesData);
+  }
+}, [categoriesData]); // ✅ আর এরর দিবে না
 
   /* DnD sensors — pointer, touch, keyboard */
   const sensors = useSensors(
