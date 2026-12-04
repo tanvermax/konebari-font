@@ -15,6 +15,8 @@ import {
   CreditCard,
   Tag as TagIcon,
   Info,
+  Tag,
+  Layers,
 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
@@ -39,7 +41,7 @@ import {
   useUpdateProductMutation,
 } from "@/redux/features/product/product.api";
 import BrandSelector from "./BrandSelector";
-import CategorySelector from "./CategorySelector";
+import { useGetCategoriesQuery, useGetSubCategoriesByCategoryQuery } from "@/redux/features/category/category.api";
 
 // ✅ API থেকে আসা ভেরিয়েন্ট টাইপ
 interface IProductVariant {
@@ -66,6 +68,8 @@ interface IProductForm {
   title: string;
   nameBn: string;
   category: string;
+    categoryId: string; // ✅ নতুন যোগ হবে
+
   subCategory?: string;
   description: string;
   shortDescription: string;
@@ -110,6 +114,8 @@ export default function EditProduct() {
       title: "",
       nameBn: "",
       category: "",
+          categoryId: "", // ✅ নতুন
+
       subCategory:"",
       description: "",
       shortDescription: "",
@@ -131,10 +137,26 @@ export default function EditProduct() {
     },
   });
 
+
+
+  // ✅ Watch selected Category ID
+const selectedCategoryId = form.watch("categoryId");
+
+// ✅ Fetch SubCategories based on selected Main Category
+const { data: subCategoriesData, isLoading: isSubLoading } = useGetSubCategoriesByCategoryQuery(
+  selectedCategoryId,
+  { skip: !selectedCategoryId }
+);
+const subCategories = Array.isArray(subCategoriesData) ? subCategoriesData : [];
+
+// ✅ Fetch Main Categories
+const { data: categoriesData } = useGetCategoriesQuery();
+const categories = Array.isArray(categoriesData) ? categoriesData : [];
+  
   // ✅ Populate form when product loads
   useEffect(() => {
     if (product) {
-      console.log("📝 Populating form with:", product);
+      // console.log("📝 Populating form with:", product);
 
       const formVariants: IFormVariant[] = (product.variants || []).map(
         (v: IProductVariant) => ({
@@ -147,12 +169,15 @@ export default function EditProduct() {
           image: v.image || "",
         }),
       );
+const catId = typeof product.category === 'object' ? product.category?._id : product.category;
 
-      form.reset({
-        title: product.title || "",
-        nameBn: product.nameBn || "",
-        category: product.category || "",
-        subCategory: product.subCategory || "",
+    form.reset({
+      title: product.title || "",
+      nameBn: product.nameBn || "",
+      categoryId: catId || "", // ✅ সেট করো
+      category: typeof product.category === 'object' ? product.category?.name : (product.category || ""),
+      subCategory: product.subCategory || "",
+
         description: product.description || "",
         shortDescription: product.shortDescription || "",
         price: product.price || 0,
@@ -364,33 +389,81 @@ export default function EditProduct() {
               </div>
             </div>
 
-            {/* Category & Brand */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="font-semibold">Brand</Label>
-                <BrandSelector
-                  value={form.watch("brand") || ""}
-                  onChange={(value) => form.setValue("brand", value)}
-                  placeholder="Select brand..."
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="font-semibold">Category</Label>
-                <CategorySelector
-                  value={form.watch("category") || ""}
-                  onChange={(value) => form.setValue("category", value)}
-                  placeholder="Select category..."
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="font-semibold">Subcategory</Label>
-                <CategorySelector
-                  value={form.watch("subCategory") || ""}
-                  onChange={(value) => form.setValue("subCategory", value)}
-                  placeholder="Select subcategory..."
-                />
-              </div>
-            </div>
+           {/* Category & Brand */}
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+  
+  {/* ✅ Main Category */}
+  <div className="space-y-2">
+    <Label className="font-semibold flex items-center gap-1.5">
+      <Layers className="w-3.5 h-3.5 text-pink-500" />
+      Main Category *
+    </Label>
+    <Select
+      onValueChange={(val) => {
+        // ID সেট করো
+        form.setValue("categoryId", val);
+        // Name সেট করো
+        const selectedCat = categories.find((c: any) => c._id === val);
+        form.setValue("category", selectedCat ? selectedCat.name : "");
+        // Main category change হলে sub-category রিসেট করো
+        form.setValue("subCategory", "");
+      }}
+      value={form.watch("categoryId")}
+    >
+      <SelectTrigger className="border-pink-200/50 h-10">
+        <SelectValue placeholder="Select category..." />
+      </SelectTrigger>
+      <SelectContent>
+        {categories.map((cat: any) => (
+          <SelectItem key={cat._id} value={cat._id}>
+            {cat.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  </div>
+
+  {/* ✅ Sub-Category */}
+  <div className="space-y-2">
+    <Label className="font-semibold flex items-center gap-1.5">
+      <Layers className="w-3.5 h-3.5 text-purple-500" />
+      Sub-Category (Optional)
+    </Label>
+    <Select
+      onValueChange={(val) => form.setValue("subCategory", val)}
+      value={form.watch("subCategory") || ""}
+      disabled={!selectedCategoryId || isSubLoading}
+    >
+      <SelectTrigger className="border-pink-200/50 h-10">
+        <SelectValue placeholder={isSubLoading ? "Loading..." : "Select sub-category..."} />
+      </SelectTrigger>
+      <SelectContent>
+        {subCategories.length === 0 ? (
+          <SelectItem value="none" disabled>No sub-categories found</SelectItem>
+        ) : (
+          subCategories.map((sub: any) => (
+            <SelectItem key={sub._id} value={sub.name}>
+              {sub.name}
+            </SelectItem>
+          ))
+        )}
+      </SelectContent>
+    </Select>
+  </div>
+
+  {/* Brand */}
+  <div className="space-y-2">
+    <Label className="font-semibold flex items-center gap-1.5">
+      <Tag className="w-3.5 h-3.5 text-pink-500" />
+      Brand
+    </Label>
+    <BrandSelector
+      value={form.watch("brand") || ""}
+      onChange={(value) => form.setValue("brand", value)}
+      placeholder="Select brand..."
+    />
+  </div>
+</div>
 
             {/* Price & Stock */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
